@@ -3,12 +3,16 @@
 import { useEffect, useRef } from "react";
 
 // Hero background: a fine dot grid in soft violet that fades toward the bottom.
-// Clicking anywhere on the hero sends a ring of brighter, larger dots outward.
+// Clicking the hero drops "water" on it: a bright splash of larger dots at the
+// click point that spreads out as a wave with two smaller rings behind it,
+// pushing the dots outward as it passes, then settles.
 const GAP = 11.5; // px between dot centres
-const DOT = 1.4; // dot radius
-const RING_SPEED = 300; // px per second
-const RING_LIFE = 1.1; // seconds
-const RING_WIDTH = 46; // px
+const DOT = 1.5; // dot radius
+const SPEED = 480; // px per second the wave travels
+const LIFE = 2.2; // seconds until the wave has settled
+const RINGS = [1, 0.55, 0.3]; // main wave and the smaller rings behind it
+const SPACING = 64; // px between rings
+const PUSH = 5; // px the dots are pushed outward at the crest
 
 type Ripple = { x: number; y: number; t0: number };
 
@@ -31,7 +35,7 @@ export default function HeroDots() {
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const cols = Math.ceil(w / GAP), rows = Math.ceil(h / GAP);
-      base = Array.from({ length: cols * rows }, () => (Math.random() < 0.35 ? 0 : 0.15 + Math.random() * 0.6));
+      base = Array.from({ length: cols * rows }, () => (Math.random() < 0.2 ? 0 : 0.25 + Math.random() * 0.6));
       draw(performance.now());
     }
 
@@ -39,30 +43,46 @@ export default function HeroDots() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
       const cols = Math.ceil(w / GAP), rows = Math.ceil(h / GAP);
-      const live = ripples.map((r) => ({ ...r, age: (now - r.t0) / 1000 })).filter((r) => r.age < RING_LIFE);
+      const live = ripples.map((r) => ({ ...r, age: (now - r.t0) / 1000 })).filter((r) => r.age < LIFE);
       for (let j = 0; j < rows; j++) {
-        const y = j * GAP + GAP / 2;
-        const fade = Math.max(0, 1 - y / (h * 0.92)); // grid fades out toward the bottom
+        const y0 = j * GAP + GAP / 2;
+        const fade = Math.max(0, 1 - y0 / (h * 0.92)); // grid fades out toward the bottom
         for (let i = 0; i < cols; i++) {
-          const x = i * GAP + GAP / 2;
-          let a = base[j * cols + i] * fade;
-          let boost = 0;
+          const x0 = i * GAP + GAP / 2;
+          let x = x0, y = y0, wave = 0;
           for (const r of live) {
-            const d = Math.hypot(x - r.x, y - r.y);
-            const front = r.age * RING_SPEED;
-            const k = 1 - Math.abs(d - front) / RING_WIDTH;
-            if (k > 0) boost = Math.max(boost, k * (1 - r.age / RING_LIFE));
+            const dx = x0 - r.x, dy = y0 - r.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const front = r.age * SPEED;
+            const amp = Math.exp(-r.age * 1.4); // energy fades as it spreads
+            const width = 18 + r.age * 40; // the wave gets wider as it travels
+            let v = 0;
+            for (let k = 0; k < RINGS.length; k++) {
+              const dist = d - (front - k * SPACING);
+              if (front - k * SPACING < 0) continue;
+              v += RINGS[k] * Math.exp(-(dist * dist) / (width * width));
+            }
+            // the splash: a bright disc right where the drop lands
+            v += Math.exp(-r.age * 9) * Math.exp(-(d * d) / 2500);
+            v *= amp;
+            wave += v;
+            x += (dx / d) * v * PUSH;
+            y += (dy / d) * v * PUSH;
           }
-          if (a <= 0.01 && boost <= 0.01) continue;
-          a = Math.min(1, a + boost * 0.9);
-          const rad = DOT + boost * 1.4;
-          // dots shift from violet toward white inside the ring
-          const c = Math.round(150 + boost * 105), g = Math.round(135 + boost * 120);
+          wave = Math.min(1, wave * 1.6);
+          let a = base[j * cols + i] * fade;
+          if (a <= 0.01 && wave <= 0.02) continue;
+          a = Math.min(1, Math.max(a, 0.25 * fade) * (1 - wave) + wave);
+          const rad = DOT + wave * 1.6;
+          // dots shift from violet toward white on the crest
+          const c = Math.round(150 + wave * 95), g = Math.round(135 + wave * 105);
           ctx.fillStyle = `rgba(${c},${g},250,${a})`;
-          ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+          ctx.beginPath();
+          ctx.arc(x, y, rad, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
-      ripples.splice(0, ripples.length, ...ripples.filter((r) => (now - r.t0) / 1000 < RING_LIFE));
+      ripples.splice(0, ripples.length, ...ripples.filter((r) => (now - r.t0) / 1000 < LIFE));
       if (ripples.length) raf = requestAnimationFrame(draw);
       else raf = 0;
     }
