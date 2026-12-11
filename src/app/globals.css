@@ -38,7 +38,7 @@ html {
 
 body {
   background: var(--color-page);
-  color: var(--color-ink-body);
+  color: var(--color-ink);
   font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.6;
@@ -46,14 +46,12 @@ body {
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  color: var(--color-ink);
-  font-weight: 700;
-  line-height: 1.12;
 }
 }
 
 /* Playfair italic accent words inside headlines */
-.accent {
+.accent,
+.pf {
   font-family: var(--font-accent);
   font-style: italic;
   font-weight: 700;
@@ -64,39 +62,70 @@ h1, h2, h3, h4 {
   outline-offset: 2px;
 }
 
-/* Dark textured area: violet glow, fading dot grid, grain */
-.texture-dark {
-  position: relative;
-  isolation: isolate;
-  background: var(--color-page-dark);
-  color: #fafafa;
+/* Classes used by the generated page markup (from the design canvas) */
+a { color: #111111; }
+a:hover { opacity: 0.9; }
+.rh { font-family: var(--font-display); }
+.pf { letter-spacing: 0; }
+.dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.15) 85%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.15) 85%);
 }
-.texture-dark::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 45% at 50% 0%, rgb(108 59 255 / 0.55), transparent 70%),
-    radial-gradient(circle, rgb(255 255 255 / 0.14) 1px, transparent 1.5px) 0 0 / 24px 24px;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent);
-  mask-image: linear-gradient(#000 55%, transparent);
-  animation: breathe 7s ease-in-out infinite;
+.stars {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.7px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.45) 0.6px, transparent 1px);
+  background-size: 140px 120px, 90px 70px;
+  background-position: 0 0, 40px 30px;
 }
-.texture-dark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.2;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+.vb {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.18),
+    0 8px 24px -8px rgba(108, 59, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
+.dk {
+  display: inline-flex; align-items: center; height: 44px; padding: 0 20px;
+  color: #fafafa; text-decoration: none; font-weight: 500; font-size: 15px; border-radius: 8px;
+}
+.dk:hover, .dk[aria-current] { background: #1c1c22; color: #fafafa; }
+.more-menu { display: none; }
+.more:hover .more-menu, .more:focus-within .more-menu { display: flex; }
+.fl { color: #a1a1aa; text-decoration: none; }
+.fl:hover { color: #fafafa; }
+.chip {
+  display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px;
+  background: #f0f0f2; color: #3d3d45; font-size: 14px; white-space: nowrap;
+}
+.ch { background: rgba(255, 255, 255, 0.7); border-radius: 8px; padding: 6px 12px; font-size: 14px; }
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
 
-@keyframes breathe {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.75; }
+/* Motion from the design spec. GSAP adds the scroll-linked parts (see Motion.tsx). */
+@keyframes oul-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }
+@keyframes oul-float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-14px) rotate(6deg); } }
+@keyframes oul-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes oul-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.glow { animation: oul-breathe 7s ease-in-out infinite; }
+.float { animation: oul-float 9s ease-in-out infinite; }
+.mq-row { animation: oul-marquee 40s linear infinite; }
+.mq:hover .mq-row { animation-play-state: paused; }
+.mq-row.rev { animation-direction: reverse; }
+.up { animation: oul-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Small screens: the canvas is drawn at 1440px, these rules fold it down */
+@media (max-width: 960px) {
+  .rg { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .rgap { gap: 32px !important; }
+  .rw { width: min(100%, 86vw) !important; }
+  .rf:not(.mq-row) { flex-wrap: wrap; }
+}
+@media (max-width: 640px) {
+  .rg { grid-template-columns: minmax(0, 1fr) !important; }
+  .rg > * { grid-column: auto !important; }
+  .dock { padding: 4px !important; gap: 0 !important; }
+  .dock .dk { padding: 0 10px; font-size: 14px; height: 40px; }
+  .dock .vb { padding: 0 12px !important; height: 40px !important; font-size: 14px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Red_Hat_Display, Playfair_Display, Outfit } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import Dock from "@/components/site/Dock";
+import Motion from "@/components/Motion";
 import "./globals.css";
 
 const display = Red_Hat_Display({
@@ -23,7 +25,7 @@ const body = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Oullai | AI-Powered Design Studio",
+  title: { default: "Oullai | AI-Powered Design Studio", template: "%s" },
   description:
     "Design for startups, small businesses and solo founders. Websites, brands, products and launch videos, built with AI and finished by senior designers.",
 };
@@ -36,7 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <SmoothScroll />
-        {children}
+        <div style={{ overflowX: "clip" }}>{children}</div>
+        <Dock />
+        <Motion />
       </body>
     </html>
   );
