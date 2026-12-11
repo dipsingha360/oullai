@@ -79,11 +79,34 @@ a:hover { opacity: 0.9; }
   background-size: 140px 120px, 90px 70px;
   background-position: 0 0, 40px 30px;
 }
+/* Violet button: deep-to-bright fill, grey hairline edge, and a soft light on the
+   edge that follows the cursor (Motion.tsx sets --mx and --my). */
+@property --mx { syntax: "<percentage>"; inherits: false; initial-value: 50%; }
+@property --my { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 .vb {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.18),
-    0 8px 24px -8px rgba(108, 59, 255, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  position: relative;
+  isolation: isolate;
+  background-image: linear-gradient(#4f2bc4 25%, #6c3bff) !important;
+  border: 0 !important;
+  box-shadow: inset 0 1.6px 3px rgba(255, 255, 255, 0.72), 0 8px 24px -8px rgba(108, 59, 255, 0.7);
+  transition: --mx 0.35s ease-out, --my 0.35s ease-out;
 }
+.vb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.3px;
+  background:
+    radial-gradient(70px 40px at var(--mx) var(--my), #ffffff, rgba(255, 255, 255, 0.75) 45%, transparent 75%),
+    rgba(168, 168, 168, 0.6);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.vb:hover { opacity: 1; }
 .dk {
   display: inline-flex; align-items: center; height: 44px; padding: 0 20px;
   color: #fafafa; text-decoration: none; font-weight: 500; font-size: 15px; border-radius: 8px;
@@ -108,10 +131,23 @@ summary::-webkit-details-marker { display: none; }
 @keyframes oul-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .glow { animation: oul-breathe 7s ease-in-out infinite; }
 .float { animation: oul-float 9s ease-in-out infinite; }
-.mq-row { animation: oul-marquee 40s linear infinite; }
-.mq:hover .mq-row { animation-play-state: paused; }
-.mq-row.rev { animation-direction: reverse; }
+.mq-row { will-change: transform; user-select: none; }
 .up { animation: oul-up 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+
+/* Home services list: sticky sliding copy on wide screens */
+.svc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; padding-top: 40px; }
+.svc-left { position: sticky; top: 173px; align-self: start; }
+.svc-window { position: relative; overflow: hidden; height: 330px; }
+.svc-copy-item { position: absolute; inset: 0; }
+.svc-copy-item + .svc-copy-item { visibility: hidden; }
+.svc-right { display: flex; flex-direction: column; gap: 80px; padding-bottom: 60px; }
+.svc-inline-copy { display: none; }
+@media (max-width: 960px) {
+  .svc { display: block; }
+  .svc-left { display: none; }
+  .svc-inline-copy { display: block; margin-bottom: 28px; }
+  .svc-right { gap: 64px; }
+}
 
 /* Small screens: the canvas is drawn at 1440px, these rules fold it down */
 @media (max-width: 960px) {
