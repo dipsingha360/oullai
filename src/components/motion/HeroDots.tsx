@@ -16,12 +16,8 @@ const PUSH = 5; // px the dots are pushed outward at the crest
 
 type Ripple = { x: number; y: number; t0: number };
 
-export default function HeroDots() {
-  const ref = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    const canvas = ref.current!;
-    const host = canvas.parentElement!.closest("section") ?? canvas.parentElement!;
+// Draws the dot field on a canvas and plays the water drop on clicks inside host.
+export function attachDots(canvas: HTMLCanvasElement, host: HTMLElement): () => void {
     const ctx = canvas.getContext("2d")!;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0, h = 0, dpr = 1, raf = 0;
@@ -103,6 +99,14 @@ export default function HeroDots() {
       host.removeEventListener("pointerdown", onDown);
       cancelAnimationFrame(raf);
     };
+}
+
+export default function HeroDots() {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current!;
+    return attachDots(canvas, canvas.parentElement!.closest("section") ?? canvas.parentElement!);
   }, []);
 
   return <canvas ref={ref} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none" }} />;
