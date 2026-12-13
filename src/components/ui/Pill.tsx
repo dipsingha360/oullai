@@ -1,37 +1,25 @@
 import type { ReactNode } from "react";
 
-// Small rounded labels. The pages repeat two kinds inline:
-// - "eyebrow" pills above section headings (mint outline, about 50 copies)
-// - "demo" badges that flag placeholder content (grey, about 20 copies)
-// Each comes in a light and a dark version depending on the section behind it.
+// The tag pill that sits above every section headline (DESIGN.md: "Section headers always
+// come in this order: mint tag pill, headline, one-line intro").
+// - light: on the light page
+// - dark: on dark heroes and panels
+// - solid: a white pill, used on lilac cards where the mint outline would get lost
 
-const TONES = {
-  eyebrow: {
-    light: { border: "1px solid #2fd98a", background: "rgba(47, 217, 138, 0.06)", color: "#13804d" },
-    dark: { border: "1px solid #2fd98a", background: "rgba(47, 217, 138, 0.08)", color: "#4be3a0" },
-  },
-  demo: {
-    light: { background: "#ececef", color: "#5c5c63" },
-    dark: { background: "#26262b", color: "#d4d4d8" },
-  },
+const STYLES = {
+  light: { display: "inline-flex", alignItems: "center", border: "1px solid #2fd98a", background: "rgba(47, 217, 138, 0.06)", color: "#13804d", borderRadius: "999px", padding: "4px 12px", fontSize: "14px", lineHeight: "1.4" },
+  dark: { display: "inline-flex", alignItems: "center", border: "1px solid #2fd98a", background: "rgba(47, 217, 138, 0.08)", color: "#4be3a0", borderRadius: "999px", padding: "4px 12px", fontSize: "14px", lineHeight: "1.4" },
+  solid: { display: "inline-flex", alignItems: "center", background: "#ffffff", color: "#111111", borderRadius: "999px", padding: "4px 12px", fontSize: "13px", lineHeight: "1.4", boxShadow: "0 1px 2px rgba(0, 0, 0, 0.08)" },
 } as const;
-
-const SHAPES = {
-  eyebrow: { padding: "4px 12px", fontSize: 14, lineHeight: 1.4 },
-  demo: { padding: "3px 10px", fontSize: 11, fontWeight: 600, letterSpacing: ".05em", textTransform: "uppercase" as const, lineHeight: 1.5 },
-};
 
 export type PillProps = {
   children: ReactNode;
-  kind?: keyof typeof TONES;
-  /** Use "dark" on the near-black sections. */
+  /** Which background the pill sits on. */
   surface?: "light" | "dark";
+  /** White pill for lilac cards. Overrides surface. */
+  solid?: boolean;
 };
 
-export default function Pill({ children, kind = "eyebrow", surface = "light" }: PillProps) {
-  return (
-    <span style={{ display: "inline-flex", alignItems: "center", borderRadius: 999, ...SHAPES[kind], ...TONES[kind][surface] }}>
-      {children}
-    </span>
-  );
+export default function Pill({ children, surface = "light", solid = false }: PillProps) {
+  return <span style={STYLES[solid ? "solid" : surface]}>{children}</span>;
 }

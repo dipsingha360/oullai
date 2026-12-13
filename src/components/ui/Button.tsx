@@ -1,68 +1,102 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import Icon from "./Icon";
 
-// The violet call-to-action button. The pages repeat this markup inline about 30 times
-// with three sizes (44px in the dock, 50px in sections, 52px in the hero). This component
-// captures it as it is today, so it can be checked in Storybook before pages switch to it.
-// The gradient, edge light and hover come from the .vb class in globals.css.
+// The violet call-to-action button. Its gradient, white sheen and the edge light that
+// follows the cursor come from the .vb class in globals.css (Motion.tsx moves the light).
+// The sizes are the four the site uses; the style objects keep the generator's order so
+// a page that swaps to <Button> renders the same HTML.
 
 const SIZES = {
-  sm: { height: 44, padding: "0 22px", borderRadius: 8, fontSize: 15, gap: 8 },
-  md: { height: 50, padding: "0 24px", borderRadius: 8, fontSize: 15, gap: 10 },
-  lg: { height: 52, padding: "0 26px", borderRadius: 10, fontSize: 16, gap: 10 },
+  /** 44px, the dock's "Let's Talk" */
+  dock: { gap: "8px", height: "44px", padding: "0 22px", borderRadius: "8px", fontSize: "15px" },
+  /** 44px, next to a 44px input (newsletter) */
+  sm: { gap: "10px", height: "44px", padding: "0 24px", borderRadius: "8px", fontSize: "15px" },
+  /** 50px, every section button */
+  md: { gap: "10px", height: "50px", padding: "0 24px", borderRadius: "8px", fontSize: "15px" },
+  /** 52px, the home hero */
+  lg: { gap: "10px", height: "52px", padding: "0 26px", borderRadius: "10px", fontSize: "16px" },
 } as const;
+
+export type ButtonSize = keyof typeof SIZES;
 
 export type ButtonProps = {
   children: ReactNode;
-  /** sm = dock, md = most sections, lg = hero */
-  size?: keyof typeof SIZES;
-  /** Renders a Next.js link when set, otherwise a plain button element. */
+  size?: ButtonSize;
+  /** Renders a Next.js link when set, otherwise a <button>. */
   href?: string;
-  /** Shows the right arrow most buttons on the site end with. */
+  /** The right arrow most buttons end with. */
   arrow?: boolean;
+  /** Stretches to the width of its box (package cards). */
+  fullWidth?: boolean;
   type?: "button" | "submit";
   disabled?: boolean;
+  /** Shows loadingLabel, disables the button and tells screen readers it is busy. */
+  loading?: boolean;
+  loadingLabel?: string;
   onClick?: () => void;
+  "aria-current"?: "page";
 };
 
-function Arrow() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-export default function Button({ children, size = "md", href, arrow = true, type = "button", disabled, onClick }: ButtonProps) {
-  const style = {
-    ...SIZES[size],
+export function buttonStyle(size: ButtonSize = "md", fullWidth = false): CSSProperties {
+  const s = SIZES[size];
+  return {
+    ...(fullWidth ? { width: "100%", justifyContent: "center" } : {}),
     display: "inline-flex",
     alignItems: "center",
+    gap: s.gap,
+    height: s.height,
+    padding: s.padding,
+    borderRadius: s.borderRadius,
     background: "var(--color-violet)",
     color: "#ffffff",
-    fontWeight: 700,
-    fontFamily: "inherit",
+    fontWeight: "700",
+    fontSize: s.fontSize,
     textDecoration: "none",
-    whiteSpace: "nowrap" as const,
-    cursor: disabled ? "not-allowed" : "pointer",
-    opacity: disabled ? 0.6 : undefined,
+    whiteSpace: "nowrap",
+    ...(size === "md" || size === "sm" ? { boxSizing: "border-box" as const } : {}),
   };
+}
+
+export default function Button({
+  children,
+  size = "md",
+  href,
+  arrow = true,
+  fullWidth = false,
+  type = "button",
+  disabled = false,
+  loading = false,
+  loadingLabel = "Sending...",
+  onClick,
+  "aria-current": current,
+}: ButtonProps) {
+  const style = buttonStyle(size, fullWidth);
   const content = (
     <>
-      {children}
-      {arrow && <Arrow />}
+      {loading ? loadingLabel : children}
+      {arrow && " "}
+      {arrow && <Icon name="arrow" size={18} strokeWidth={2.2} />}
     </>
   );
 
-  if (href) {
+  if (href && !disabled) {
     return (
-      <Link className="vb" href={href} style={style} onClick={onClick}>
+      <Link className="vb" href={href} style={style} onClick={onClick} aria-current={current}>
         {content}
       </Link>
     );
   }
+  const off = disabled || loading;
   return (
-    <button className="vb" type={type} disabled={disabled} onClick={onClick} style={style}>
+    <button
+      className="vb"
+      type={type}
+      disabled={off}
+      aria-busy={loading || undefined}
+      onClick={onClick}
+      style={{ ...style, cursor: off ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: off ? 0.6 : undefined }}
+    >
       {content}
     </button>
   );
