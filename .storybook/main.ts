@@ -10,6 +10,7 @@ export default defineMain({
   addons: [
     "@storybook/addon-docs", // builds a docs page for each component tagged "autodocs"
     "@storybook/addon-a11y", // adds an Accessibility tab that checks contrast, labels and so on
+    "storybook-addon-pseudo-states", // a toolbar button and a story parameter to force :hover, :focus and so on
   ],
   // nextjs-vite understands next/link, next/navigation, next/font and the @/ path alias,
   // so components from the app render here without any changes.

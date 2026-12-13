@@ -30,3 +30,15 @@ export const EmptySubmitIsBlocked = meta.story({
     await expect(canvas.getByLabelText(/your email/i)).toBeInvalid();
   },
 });
+
+// Without a Web3Forms key (as here) the send fails, which shows the error state.
+export const SendFailsShowsError = meta.story({
+  args: { variant: "card" },
+  globals: { backgrounds: { value: "dark" } },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(canvas.getByLabelText(/your email/i), "jane@company.com");
+    await userEvent.type(canvas.getByLabelText(/project details/i), "A new landing page.");
+    await userEvent.click(canvas.getByRole("button", { name: /send inquiry/i }));
+    await expect(await canvas.findByText(/didn't send/i)).toBeVisible();
+  },
+});
