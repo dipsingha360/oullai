@@ -21,7 +21,7 @@ const meta = preview.meta({
 **Accessibility**
 - Follows the WAI-ARIA tabs pattern: one tab stop for the whole row, Left and Right arrows move, Home and End jump to the ends.
 - The active tab has \`aria-selected\`; panels are linked to their tab.
-- Inactive text #D4D4D8 on near-black is 13:1.`,
+- Inactive text #D4D4D8 on near-black is about 12.7:1.`,
       },
     },
   },

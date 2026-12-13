@@ -17,7 +17,7 @@ const meta = preview.meta({
 - Two or three words, Title Case.
 
 **Accessibility**
-- Mint text on its light tint is #13804D (5.1:1); on dark it is #4BE3A0.
+- Mint text on its light tint is #13804D (4.8:1); on dark it is #4BE3A0.
 - It is plain text, not a button. Don't make tags clickable; use the chips in Tabs for filters.`,
       },
     },

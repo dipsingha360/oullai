@@ -21,7 +21,7 @@ const meta = preview.meta({
 
 **Accessibility**
 - The headline is an \`<h2>\`. Keep one \`<h1>\` per page (the hero).
-- Intro text is #5C5C63 on the light page (6.6:1) and #A1A1AA on dark (7.8:1).`,
+- Intro text is #5C5C63 on the light page (6.3:1) and #A1A1AA on dark (7.7:1).`,
       },
     },
   },
