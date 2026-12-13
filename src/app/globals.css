@@ -171,3 +171,24 @@ summary::-webkit-details-marker { display: none; }
     transition: none !important;
   }
 }
+
+/* Design system parts (src/components/ui). Only the states live here; the base look is
+   inline like the rest of the site. */
+.oul-field input:focus-visible,
+.oul-field textarea:focus-visible,
+.oul-field select:focus-visible { border-bottom-color: var(--color-violet) !important; box-shadow: 0 1px 0 var(--color-violet); }
+.oul-field input:disabled,
+.oul-field textarea:disabled,
+.oul-field select:disabled { opacity: 0.5; cursor: not-allowed; }
+.oul-box:focus-within { outline: 2px solid var(--color-violet); outline-offset: 2px; }
+.oul-check-box {
+  flex: none; width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid #d4d4d8; background: #ffffff;
+  display: grid; place-items: center; box-sizing: border-box; transition: background 0.15s ease-out, border-color 0.15s ease-out;
+}
+.oul-check-box svg { opacity: 0; }
+.oul-check:hover .oul-check-box { border-color: var(--color-violet); }
+.oul-check input:checked + .oul-check-box { background: var(--color-violet); border-color: var(--color-violet); }
+.oul-check input:checked + .oul-check-box svg { opacity: 1; }
+.oul-check input:focus-visible + .oul-check-box { outline: 2px solid var(--color-violet); outline-offset: 2px; }
+.oul-check[data-error] .oul-check-box { border-color: #b42318; }
+.oul-tab:hover:not([aria-selected="true"]) { color: #fafafa; }

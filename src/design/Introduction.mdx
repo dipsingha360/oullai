@@ -1,0 +1,33 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introduction" />
+
+# Oullai design system
+
+These are the parts the oullai.com pages are built from. Every component here renders the exact markup the live pages use, so what you see in Storybook is what ships.
+
+## Where things live
+
+| Folder | What's in it |
+| --- | --- |
+| `src/design/tokens.ts` | Colours, type scale, spacing, radius, shadow and motion values. Mirrors `globals.css` and DESIGN.md. |
+| `src/components/ui` | Basic parts: Button, Pill, Badge, TextLink, Icon, Input, Textarea, Select, Checkbox, Tooltip. |
+| `src/components/blocks` | Content blocks: SectionHeader, the cards, Accordion, Tabs, Breadcrumb, ImageSlot. |
+| `src/components/layout` | Page structure: Container, Grid, PageHero, HomeHero, DarkPanel, Backdrop. |
+| `src/components/site` | Site-wide sections: Dock, Consult, Marquee, Footer and the two forms. |
+
+## The style in one paragraph
+
+Dark, textured violet heroes; a light page with soft colour lights behind card grids; **Red Hat Display** headlines with one to three words in **Playfair Display bold italic**; **Outfit** for everything else. Oullai Violet `#6C3BFF` is for buttons and highlights, mint is for tag pills and outlines only. Cards are 16 to 24px round, dark panels 32px. Icons are thin line icons, never emoji.
+
+## Rules worth remembering
+
+- Section headers always go: mint tag pill, headline, one-line intro.
+- Headlines are Title Case, 4 to 9 words, with an italic accent phrase.
+- Never invent proof. Placeholder names, numbers and quotes sit in [brackets] next to a Demo badge.
+- Main action: "Let's Talk" in the dock, "Book a Call" everywhere else. No prices.
+- Text contrast is 4.5:1 or more. Touch targets are 44px or more. Everything that moves stops under reduced motion.
+
+## Changing a page
+
+Pages are generated from the design canvas by `to_jsx.py`, then `scripts/componentize.py` swaps the repeated markup for these components. If you regenerate a page, run `python3 scripts/componentize.py src/app` afterwards and the components come back.
