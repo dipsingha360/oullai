@@ -16,7 +16,7 @@ export type ButtonProps = {
   children: ReactNode;
   /** sm = dock, md = most sections, lg = hero */
   size?: keyof typeof SIZES;
-  /** Renders a Next.js link when set, otherwise a <button>. */
+  /** Renders a Next.js link when set, otherwise a plain button element. */
   href?: string;
   /** Shows the right arrow most buttons on the site end with. */
   arrow?: boolean;
